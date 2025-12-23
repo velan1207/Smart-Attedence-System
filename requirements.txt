@@ -1,0 +1,12 @@
+flask
+flask-sqlalchemy
+flask-login
+flask-bcrypt
+flask-wtf
+email_validator
+opencv-python
+face_recognition
+numpy
+pandas
+openpyxl
+reportlab

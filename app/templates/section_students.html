@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-people text-primary me-2"></i>Manage Students
+        </h2>
+        <p class="text-muted mb-0">
+            <span class="badge bg-primary me-1">{{ section.academic_class.name }}</span>
+            <span class="badge bg-secondary">Section {{ section.name }}</span>
+        </p>
+    </div>
+    <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Classes
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-person-check text-primary me-2"></i>Assign Students
+                </h5>
+                <span class="badge bg-primary rounded-pill">{{ students|length }} Students Available</span>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <!-- Search Box -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0 ps-0" 
+                                   id="studentSearch" placeholder="Search students...">
+                        </div>
+                    </div>
+                    
+                    <!-- Select All -->
+                    <div class="mb-3 d-flex justify-content-between align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="selectAll">
+                            <label class="form-check-label fw-semibold" for="selectAll">
+                                Select All
+                            </label>
+                        </div>
+                        <span class="badge bg-success rounded-pill" id="selectedCount">
+                            {{ enrolled_ids|length }} selected
+                        </span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Student List -->
+                    <div class="border rounded p-3 bg-light" style="max-height: 400px; overflow-y: auto;" id="studentList">
+                        {% for s in students %}
+                        {% set in_other_section = students_in_other_sections.get(s.id) %}
+                        <div class="form-check mb-2 p-2 bg-white rounded student-item {% if in_other_section %}opacity-75{% endif %}" data-name="{{ s.username|lower }}">
+                            <input class="form-check-input student-checkbox" type="checkbox" 
+                                   name="student_ids" value="{{ s.id }}" 
+                                   id="student-{{ s.id }}" 
+                                   {% if s.id in enrolled_ids %}checked{% endif %}
+                                   {% if in_other_section %}disabled{% endif %}>
+                            <label class="form-check-label d-flex align-items-center w-100" for="student-{{ s.id }}">
+                                <div class="bg-{% if in_other_section %}secondary{% else %}primary{% endif %} bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-person-fill text-{% if in_other_section %}secondary{% else %}primary{% endif %}"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <span class="fw-semibold">{{ s.username }}</span>
+                                    <small class="text-muted d-block">{{ s.email }}</small>
+                                </div>
+                                {% if in_other_section %}
+                                <span class="badge bg-warning text-dark ms-2" title="Already enrolled in another section">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>{{ in_other_section }}
+                                </span>
+                                {% endif %}
+                            </label>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-emoji-neutral text-muted fs-1 d-block mb-2"></i>
+                            <span class="text-muted">No students found.</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Save Assignments
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Search functionality
+    document.getElementById('studentSearch').addEventListener('input', function() {
+        const filter = this.value.toLowerCase();
+        document.querySelectorAll('.student-item').forEach(function(item) {
+            const name = item.dataset.name;
+            item.style.display = name.includes(filter) ? '' : 'none';
+        });
+    });
+    
+    // Select all functionality
+    document.getElementById('selectAll').addEventListener('change', function() {
+        document.querySelectorAll('.student-checkbox').forEach(cb => {
+            if (cb.closest('.student-item').style.display !== 'none') {
+                cb.checked = this.checked;
+            }
+        });
+        updateSelectedCount();
+    });
+    
+    // Update count
+    function updateSelectedCount() {
+        const count = document.querySelectorAll('.student-checkbox:checked').length;
+        document.getElementById('selectedCount').textContent = count + ' selected';
+    }
+    
+    document.querySelectorAll('.student-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+    });
+</script>
+{% endblock %}

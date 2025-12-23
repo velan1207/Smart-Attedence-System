@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Attendance Analytics</h2>
+        <p class="text-muted mb-0">Insights and trends for student attendance</p>
+    </div>
+    <a href="{{ url_for('main.attendance') }}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Records
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Monthly Trend -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-semibold"><i class="bi bi-bar-chart-line text-primary me-2"></i>Monthly Attendance Trend</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:300px;">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Attendees -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold"><i class="bi bi-trophy text-warning me-2"></i>Top Attendees</h5>
+                <span class="badge bg-warning text-dark rounded-pill">Top {{ top_attendees|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for user in top_attendees %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 border-0 {% if loop.first %}border-top-0{% endif %}">
+                        <div class="d-flex align-items-center">
+                            {% if loop.index == 1 %}
+                            <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px; font-weight: bold;">
+                                <i class="bi bi-1-circle-fill"></i>
+                            </div>
+                            {% elif loop.index == 2 %}
+                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px; font-weight: bold;">
+                                <i class="bi bi-2-circle-fill"></i>
+                            </div>
+                            {% elif loop.index == 3 %}
+                            <div class="bg-danger bg-opacity-75 text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px; font-weight: bold;">
+                                <i class="bi bi-3-circle-fill"></i>
+                            </div>
+                            {% else %}
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 36px; height: 36px; font-weight: bold;">
+                                {{ loop.index }}
+                            </div>
+                            {% endif %}
+                            <span class="fw-semibold">{{ user.username }}</span>
+                        </div>
+                        <span class="badge bg-success rounded-pill">{{ user.count }} Days</span>
+                    </div>
+                    {% else %}
+                    <div class="list-group-item text-center py-4 text-muted border-0">
+                        <i class="bi bi-emoji-neutral fs-3 d-block mb-2"></i>
+                        No attendance data yet
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Attendance Alert -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm border-start border-danger border-4">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Low Attendance Alert (&lt; 50%)
+                </h5>
+                <span class="badge bg-danger rounded-pill">{{ low_attendance_users|length }} Students</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 fw-semibold">Student</th>
+                                <th class="fw-semibold">Email</th>
+                                <th class="fw-semibold">Attendance (30 Days)</th>
+                                <th class="fw-semibold" style="min-width: 150px;">Rate</th>
+                                <th class="fw-semibold">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in low_attendance_users %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-person-fill text-danger"></i>
+                                        </div>
+                                        <span class="fw-semibold">{{ item.user.username }}</span>
+                                    </div>
+                                </td>
+                                <td class="text-muted">{{ item.user.email }}</td>
+                                <td>
+                                    <span class="badge bg-secondary rounded-pill">{{ item.count }} Days</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-2" style="height: 8px; border-radius: 4px;">
+                                            <div class="progress-bar bg-danger" role="progressbar" style="width: {{ item.rate }}%"></div>
+                                        </div>
+                                        <span class="text-danger fw-bold">{{ item.rate }}%</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ item.user.email }}" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-envelope-fill me-1"></i>Contact
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="bi bi-emoji-smile text-success fs-1 d-block mb-2"></i>
+                                    <span class="text-muted">Great! No students with low attendance.</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById("monthlyChart").getContext("2d");
+    const monthlyData = {{ monthly_data|tojson }};
+    
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: monthlyData.map(d => d.month),
+            datasets: [{
+                label: "Total Attendance",
+                data: monthlyData.map(d => d.count),
+                backgroundColor: "#4361ee",
+                borderRadius: 4,
+                barThickness: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { borderDash: [2, 4] }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

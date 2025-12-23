@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-diagram-3 text-primary me-2"></i>{{ title }}</h2>
+        <p class="text-muted mb-0">Create a new section and assign a primary teacher</p>
+    </div>
+    <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Classes
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-plus-square text-primary me-2"></i>New Section
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-mortarboard text-muted me-1"></i>Class
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-building text-primary"></i>
+                            </span>
+                            <select name="class_id" class="form-select border-start-0 ps-0" required>
+                                <option value="">Select Class...</option>
+                                {% for cls in classes %}
+                                <option value="{{ cls.id }}">{{ cls.name }} ({{ cls.academic_year }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag text-muted me-1"></i>Section Name
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-bookmark text-primary"></i>
+                            </span>
+                            <input type="text" name="name" class="form-control border-start-0 ps-0" 
+                                   required placeholder="e.g., A, B, Morning">
+                        </div>
+                        <div class="form-text">Enter a section identifier (e.g., A, B, Section-1)</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-person-badge text-muted me-1"></i>Primary Teacher
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-person-workspace text-primary"></i>
+                            </span>
+                            <select name="primary_teacher_id" class="form-select border-start-0 ps-0">
+                                <option value="">(Optional) Select Teacher</option>
+                                {% for t in teachers %}
+                                <option value="{{ t.id }}">👩‍🏫 {{ t.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-text">The primary teacher responsible for this section</div>
+                    </div>
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Create Section
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

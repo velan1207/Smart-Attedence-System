@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <h2 class="fw-bold text-dark mb-1">Live Monitor</h2>
+        <p class="text-muted mb-0">Real-time attendance monitoring with face recognition and fraud detection.</p>
+    </div>
+    <div class="col-lg-4 mt-3 mt-lg-0">
+        {% if current_user.role in ["admin", "teacher"] %}
+        <form method="GET" action="{{ url_for("main.live_monitor") }}" class="d-flex gap-2 align-items-center">
+            <select name="section_id" class="form-select" id="sectionSelect">
+                <option value="">🏫 Select Class/Section</option>
+                {% for sec in sections %}
+                <option value="{{ sec.id }}" {% if request.args.get("section_id")|int == sec.id %}selected{% endif %}>
+                    {{ sec.academic_class.name }} - {{ sec.name }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-funnel me-1"></i>Apply
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Attendance Window Status Banner -->
+{% if window_status %}
+<div class="alert {% if window_status.is_open %}alert-success{% else %}alert-warning{% endif %} d-flex align-items-center mb-4" role="alert">
+    <i class="bi {% if window_status.is_open %}bi-unlock-fill{% else %}bi-lock-fill{% endif %} me-2 fs-5"></i>
+    <div>
+        <strong>Attendance Window:</strong> {{ window_status.message }}
+        {% if window_status.next_window %}
+        <span class="ms-2 text-muted">• Next: {{ window_status.next_window }}</span>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Video Feed Column -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-camera-video-fill text-danger me-2"></i>Live Camera Feed
+                    </h5>
+                    <span id="cameraStatus" class="badge bg-success animate-pulse">● Live</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="startCamera" class="btn btn-sm btn-primary" disabled>
+                        <i class="bi bi-play-fill me-1"></i>Start
+                    </button>
+                    <button id="stopCamera" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-stop-fill me-1"></i>Stop
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0 bg-dark d-flex align-items-center justify-content-center position-relative" style="min-height: 500px;">
+                <img id="liveFeed" src="{{ url_for("main.video_feed") }}" class="img-fluid w-100" style="max-height: 600px; object-fit: contain;" alt="Live Feed">
+                
+                <!-- Overlay for stopped state -->
+                <div id="stoppedOverlay" class="position-absolute inset-0 bg-dark bg-opacity-75 d-none align-items-center justify-content-center" style="inset: 0;">
+                    <div class="text-center text-white">
+                        <i class="bi bi-camera-video-off fs-1 mb-3 d-block"></i>
+                        <h5>Camera Stopped</h5>
+                        <p class="text-muted small">Click "Start" to resume monitoring</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-light border-top">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            {% if window_status %}
+                                {{ window_status.message }}
+                            {% else %}
+                                System is actively scanning for faces...
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <!-- Face Box Legend -->
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded" style="width: 12px; height: 12px; background: #10b981;"></span>
+                            <small class="text-muted">Present</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded" style="width: 12px; height: 12px; background: #f59e0b;"></span>
+                            <small class="text-muted">Late</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded" style="width: 12px; height: 12px; background: #6b7280;"></span>
+                            <small class="text-muted">Closed</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded" style="width: 12px; height: 12px; background: #ef4444;"></span>
+                            <small class="text-muted">Fraud</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Activity Feed Column -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-activity text-primary me-2"></i>Live Activity
+                </h5>
+                <span class="badge bg-primary" id="activityCount">0</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 600px; overflow-y: auto;" id="activity-feed-container">
+                <div id="activity-feed" class="list-group list-group-flush">
+                    <!-- Activities will be loaded here via JS -->
+                    <div class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                        <div class="small">Waiting for activity...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Real-time Stats Row -->
+<div class="row mt-4 g-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <h3 class="fw-bold text-primary mb-0" id="stat-users">-</h3>
+                <small class="text-muted text-uppercase fw-semibold">Total Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <h3 class="fw-bold text-success mb-0" id="stat-attendance">-</h3>
+                <small class="text-muted text-uppercase fw-semibold">Today's Present</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <h3 class="fw-bold text-warning mb-0" id="stat-late">-</h3>
+                <small class="text-muted text-uppercase fw-semibold">Late Today</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <h3 class="fw-bold text-danger mb-0" id="stat-fraud">-</h3>
+                <small class="text-muted text-uppercase fw-semibold">Fraud Attempts</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const liveImg = document.getElementById("liveFeed");
+    const startBtn = document.getElementById("startCamera");
+    const stopBtn = document.getElementById("stopCamera");
+    const cameraStatus = document.getElementById("cameraStatus");
+    const stoppedOverlay = document.getElementById("stoppedOverlay");
+
+    // Initial state: camera is live, so disable Start
+    if (liveImg && liveImg.src) {
+        startBtn.disabled = true;
+    }
+
+    // Start Camera Button
+    startBtn.addEventListener("click", function() {
+        if (!liveImg) return;
+
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Starting...';
+
+        // Bust cache by appending timestamp query param
+        const baseUrl = "{{ url_for("main.video_feed") }}";
+        liveImg.src = baseUrl + "?t=" + Date.now();
+        liveImg.alt = "Live Feed";
+
+        // Update UI
+        stoppedOverlay.classList.add("d-none");
+        stoppedOverlay.classList.remove("d-flex");
+        cameraStatus.innerHTML = '● Live';
+        cameraStatus.classList.remove("bg-secondary");
+        cameraStatus.classList.add("bg-success", "animate-pulse");
+
+        stopBtn.disabled = false;
+        stopBtn.classList.remove("btn-outline-secondary");
+        stopBtn.classList.add("btn-outline-danger");
+        stopBtn.innerHTML = '<i class="bi bi-stop-fill me-1"></i>Stop';
+
+        setTimeout(() => {
+            btn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Start';
+        }, 400);
+    });
+
+    // Stop Camera Button
+    stopBtn.addEventListener("click", function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Stopping...';
+
+        fetch("{{ url_for("main.stop_camera") }}", { method: "POST" })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success") {
+                    if (liveImg) {
+                        liveImg.src = "";
+                        liveImg.alt = "Camera stopped";
+                    }
+                    
+                    // Show overlay
+                    stoppedOverlay.classList.remove("d-none");
+                    stoppedOverlay.classList.add("d-flex");
+                    
+                    // Update status badge
+                    cameraStatus.innerHTML = '○ Stopped';
+                    cameraStatus.classList.remove("bg-success", "animate-pulse");
+                    cameraStatus.classList.add("bg-secondary");
+                    
+                    btn.classList.remove("btn-outline-danger");
+                    btn.classList.add("btn-outline-secondary");
+                    btn.innerHTML = '<i class="bi bi-stop-fill me-1"></i>Stopped';
+                    startBtn.disabled = false;
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-stop-fill me-1"></i>Stop';
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-stop-fill me-1"></i>Stop';
+            });
+    });
+
+    // Poll for updates
+    function updateStats() {
+        fetch("{{ url_for("main.api_stats") }}")
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("stat-users").innerText = data.total_users;
+                document.getElementById("stat-attendance").innerText = data.today_attendance;
+                document.getElementById("stat-late").innerText = data.today_late || 0;
+                document.getElementById("stat-fraud").innerText = data.fraud_today;
+            })
+            .catch(e => console.log("Stats error:", e));
+    }
+
+    function updateActivities() {
+        fetch("{{ url_for("main.api_recent_activities") }}")
+            .then(response => response.json())
+            .then(data => {
+                const feed = document.getElementById("activity-feed");
+                const countBadge = document.getElementById("activityCount");
+                
+                if(data.length > 0) {
+                    countBadge.innerText = data.length;
+                    feed.innerHTML = "";
+                    
+                    data.forEach(act => {
+                        // Determine icon and color based on action type
+                        let icon = "bi-clock-history";
+                        let iconColor = "text-primary";
+                        
+                        if(act.action.toLowerCase().includes("fraud")) {
+                            icon = "bi-shield-exclamation";
+                            iconColor = "text-danger";
+                        } else if(act.action.toLowerCase().includes("attendance")) {
+                            icon = "bi-check-circle-fill";
+                            iconColor = "text-success";
+                        } else if(act.action.toLowerCase().includes("login")) {
+                            icon = "bi-box-arrow-in-right";
+                            iconColor = "text-info";
+                        }
+                        
+                        const item = `
+                            <div class="list-group-item border-0 border-bottom px-4 py-3">
+                                <div class="d-flex gap-3">
+                                    <div class="${iconColor}">
+                                        <i class="bi ${icon}"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <h6 class="mb-0 fw-semibold small">${act.action}</h6>
+                                            <small class="text-muted">${act.timestamp.split(" ")[1]}</small>
+                                        </div>
+                                        <p class="mb-0 text-muted small">${act.details || ""}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        feed.innerHTML += item;
+                    });
+                } else {
+                    countBadge.innerText = "0";
+                }
+            })
+            .catch(e => console.log("Activities error:", e));
+    }
+
+    // Initial load
+    updateStats();
+    updateActivities();
+
+    // Refresh every 3 seconds for more real-time feel
+    setInterval(() => {
+        updateStats();
+        updateActivities();
+    }, 3000);
+</script>
+{% endblock %}

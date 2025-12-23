@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-person-badge text-primary me-2"></i>Change Section Teacher
+        </h2>
+        <p class="text-muted mb-0">
+            <span class="badge bg-primary me-1">{{ section.academic_class.name }}</span>
+            <span class="badge bg-secondary">Section {{ section.name }}</span>
+        </p>
+    </div>
+    <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Classes
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-person-workspace text-primary me-2"></i>Assign Primary Teacher
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <!-- Current Teacher Info -->
+                {% if current_teacher %}
+                <div class="alert alert-info border-0 d-flex align-items-center mb-4">
+                    <div class="bg-info bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                        <i class="bi bi-person-fill text-info fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block">Current Teacher</small>
+                        <span class="fw-semibold">{{ current_teacher.username }}</span>
+                        <small class="text-muted">({{ current_teacher.email }})</small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-warning border-0 mb-4">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    No teacher currently assigned to this section.
+                </div>
+                {% endif %}
+                
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-person-plus text-muted me-1"></i>Select New Teacher
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-person-workspace text-primary"></i>
+                            </span>
+                            <select name="primary_teacher_id" class="form-select border-start-0 ps-0">
+                                <option value="">-- No Teacher (Remove) --</option>
+                                {% if current_teacher %}
+                                <option value="{{ current_teacher.id }}" selected>
+                                    👩‍🏫 {{ current_teacher.username }} (Current)
+                                </option>
+                                {% endif %}
+                                {% for t in available_teachers %}
+                                {% if t.id != (current_teacher.id if current_teacher else None) %}
+                                <option value="{{ t.id }}">👩‍🏫 {{ t.username }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Only teachers not assigned to other sections are shown.
+                        </div>
+                    </div>
+                    
+                    {% if not available_teachers and not current_teacher %}
+                    <div class="alert alert-danger border-0 mb-4">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        All teachers are already assigned to sections. Create new teacher accounts or remove existing assignments.
+                    </div>
+                    {% endif %}
+                    
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

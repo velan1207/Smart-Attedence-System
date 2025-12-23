@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-clock-history text-primary me-2"></i>Attendance Windows
+        </h2>
+        <p class="text-muted mb-0">
+            <span class="badge bg-primary me-1">{{ section.academic_class.name }}</span>
+            <span class="badge bg-secondary">Section {{ section.name }}</span>
+            — Configure time-bound attendance windows
+        </p>
+    </div>
+    <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Classes
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Add Window Form -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-plus-circle text-primary me-2"></i>Add Time Window
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar-day text-muted me-1"></i>Day of Week
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-calendar3 text-primary"></i>
+                            </span>
+                            <select name="day_of_week" class="form-select border-start-0 ps-0" required>
+                                <option value="0">📅 Monday</option>
+                                <option value="1">📅 Tuesday</option>
+                                <option value="2">📅 Wednesday</option>
+                                <option value="3">📅 Thursday</option>
+                                <option value="4">📅 Friday</option>
+                                <option value="5">📅 Saturday</option>
+                                <option value="6">📅 Sunday</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-box-arrow-in-right text-muted me-1"></i>Start Time
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-clock text-success"></i>
+                                </span>
+                                <input type="time" name="start_time" class="form-control border-start-0 ps-0" required>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-box-arrow-right text-muted me-1"></i>End Time
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-clock text-danger"></i>
+                                </span>
+                                <input type="time" name="end_time" class="form-control border-start-0 ps-0" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-shield-exclamation text-muted me-1"></i>Outside Window Policy
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-gear text-primary"></i>
+                            </span>
+                            <select name="policy" class="form-select border-start-0 ps-0" required>
+                                <option value="late">⚠️ Mark as Late</option>
+                                <option value="out_of_time">🚫 Mark as Out of Time</option>
+                                <option value="ignore">⏭️ Ignore (do not mark)</option>
+                            </select>
+                        </div>
+                        <div class="form-text">What happens when students are detected outside this window?</div>
+                    </div>
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('main.classes_index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Back
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>Add Window
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Existing Windows List -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-list-ul text-primary me-2"></i>Existing Windows
+                </h5>
+                <span class="badge bg-primary rounded-pill">{{ schedules|length }} Windows</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 fw-semibold">Day</th>
+                                <th class="fw-semibold">Start</th>
+                                <th class="fw-semibold">End</th>
+                                <th class="fw-semibold">Policy</th>
+                                <th class="pe-4 text-end fw-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in schedules %}
+                            <tr>
+                                <td class="ps-4">
+                                    {% set dow = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"] %}
+                                    {% set dow_icons = ["📅","📅","📅","📅","📅","🌅","🌅"] %}
+                                    <span class="fw-semibold">{{ dow_icons[s.day_of_week] }} {{ dow[s.day_of_week] }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success">
+                                        <i class="bi bi-clock me-1"></i>{{ s.start_time.strftime("%H:%M") }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-danger bg-opacity-10 text-danger">
+                                        <i class="bi bi-clock me-1"></i>{{ s.end_time.strftime("%H:%M") }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if s.policy == 'late' %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-clock-history me-1"></i>Late
+                                        </span>
+                                    {% elif s.policy == 'out_of_time' %}
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-x-circle me-1"></i>Out of Time
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted">
+                                            <i class="bi bi-skip-forward me-1"></i>Ignore
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="pe-4 text-end">
+                                    <form action="{{ url_for('main.delete_schedule', schedule_id=s.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this attendance window?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="bi bi-clock text-muted fs-1 d-block mb-2"></i>
+                                    <span class="text-muted">No windows defined yet.</span>
+                                    <div class="small text-muted mt-1">Add a time window to enable time-bound attendance.</div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Help Card -->
+        <div class="card border-0 shadow-sm mt-4 bg-light">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>Policy Guide</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-start">
+                            <span class="badge bg-warning text-dark me-2">Late</span>
+                            <small class="text-muted">Students arriving outside the window are marked with "Late" status.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-start">
+                            <span class="badge bg-secondary me-2">Out of Time</span>
+                            <small class="text-muted">Students are marked but flagged as "Out of Time".</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-start">
+                            <span class="badge bg-light text-muted me-2">Ignore</span>
+                            <small class="text-muted">Face detection is ignored outside the window.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

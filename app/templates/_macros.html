@@ -1,0 +1,4 @@
+{% macro profile_img(image_file, classes='', alt='Profile', style='') %}
+    {% set fname = image_file if image_file else 'default_avatar.svg' %}
+    <img src="{{ url_for('main.profile_image', filename=fname) }}" class="{{ classes }}" alt="{{ alt }}" style="{{ style }}">
+{% endmacro %}

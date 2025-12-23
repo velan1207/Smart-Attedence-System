@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">User Management</h2>
+            <p class="text-muted mb-0">Manage students, teachers, and administrators.</p>
+        </div>
+        {% if current_user.role == "admin" %}
+        <a href="{{ url_for("main.new_user") }}" class="btn btn-primary">
+            <i class="bi bi-person-plus-fill me-2"></i>Add New User
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary bg-opacity-10">
+                    <i class="bi bi-mortarboard-fill text-primary"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase fw-semibold">Students</div>
+                    <div class="h4 fw-bold mb-0">{{ users|selectattr("role", "equalto", "student")|list|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-info bg-opacity-10">
+                    <i class="bi bi-person-workspace text-info"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase fw-semibold">Teachers</div>
+                    <div class="h4 fw-bold mb-0">{{ users|selectattr("role", "equalto", "teacher")|list|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-danger bg-opacity-10">
+                    <i class="bi bi-shield-lock-fill text-danger"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase fw-semibold">Admins</div>
+                    <div class="h4 fw-bold mb-0">{{ users|selectattr("role", "equalto", "admin")|list|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-people-fill text-primary me-2"></i>All Users ({{ users|length }})</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                {% from "_macros.html" import profile_img %}
+                                {{ profile_img(user.image_file, 'avatar-circle avatar-sm me-3', user.username) }}
+                                <div>
+                                    <div class="fw-semibold">{{ user.username }}</div>
+                                    <div class="small text-muted">ID: {{ user.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="role-badge role-badge-{{ user.role }}">{{ user.role }}</span>
+                        </td>
+                        <td class="text-muted">{{ user.email }}</td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="bi bi-pause-circle me-1"></i>Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.last_login %}
+                            <span class="small text-muted">{{ user.last_login.strftime("%d-%m-%Y %H:%M") }}</span>
+                            {% else %}
+                            <span class="small text-muted fst-italic">Never</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for("main.update_user", user_id=user.id) }}" class="btn btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if current_user.role == "admin" and user.id != current_user.id %}
+                                <form action="{{ url_for("main.toggle_user_active", user_id=user.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-warning" title="{{ "Deactivate" if user.is_active else "Activate" }}">
+                                        <i class="bi bi-power"></i>
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ user.id }}" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+
+                            <!-- Delete Modal -->
+                            <div class="modal fade" id="deleteModal{{ user.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header border-0">
+                                            <h5 class="modal-title fw-bold text-danger">
+                                                <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body text-start">
+                                            <p class="mb-2">Are you sure you want to delete user:</p>
+                                            <div class="d-flex align-items-center gap-3 p-3 bg-light rounded">
+                                                {{ profile_img(user.image_file, 'avatar-circle me-2', user.username) }}
+                                                <div>
+                                                    <strong>{{ user.username }}</strong>
+                                                    <div class="small text-muted">{{ user.email }}</div>
+                                                </div>
+                                            </div>
+                                            <div class="alert alert-warning mt-3 mb-0 small">
+                                                <i class="bi bi-info-circle me-1"></i>
+                                                This will permanently delete all attendance records and related data.
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer border-0">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <form action="{{ url_for("main.delete_user", user_id=user.id) }}" method="POST">
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="bi bi-trash me-1"></i>Delete User
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

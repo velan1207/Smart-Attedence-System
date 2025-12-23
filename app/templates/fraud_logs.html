@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Fraud Detection Logs</h2>
+            <p class="text-muted mb-0">Monitor and review suspicious activities, spoofing attempts, and security alerts.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 fs-6">
+                <i class="bi bi-shield-exclamation me-1"></i>{{ grouped_logs|length }} Unique Identities
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Fraud Cards Grid -->
+<div class="row g-4">
+    {% for key, logs in grouped_logs.items() %}
+    {% set user = users.get(key) if key in users else None %}
+    {% set name = user.username if user else key %}
+    {% set count = logs|length %}
+    {% set latest = logs[0] %}
+    
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-0">
+                <div class="d-flex align-items-center gap-3">
+                    {% if user %}
+                    {% from "_macros.html" import profile_img %}
+                    {{ profile_img(user.image_file, 'avatar-circle', user.username) }}
+                    {% else %}
+                    <div class="bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="bi bi-person-x text-danger"></i>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h6 class="mb-0 fw-bold">{{ name }}</h6>
+                        <small class="text-muted">{{ latest.timestamp.strftime("%d-%m-%Y") }}</small>
+                    </div>
+                </div>
+                <span class="badge bg-danger px-3 py-2">{{ count }} Alert{{ 's' if count != 1 else '' }}</span>
+            </div>
+            
+            <div class="card-body text-center px-4">
+                <div class="position-relative d-inline-block mb-3 rounded overflow-hidden">
+                    <img src="{{ url_for("static", filename="fraud_captures/" + latest.image_file) }}" class="img-fluid" style="max-height: 180px; width: 100%; object-fit: cover;" alt="Fraud Capture">
+                    <div class="position-absolute top-0 start-0 end-0 bottom-0 bg-gradient-danger" style="background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.6) 100%);"></div>
+                    <span class="position-absolute bottom-0 start-0 m-2 badge bg-danger">
+                        <i class="bi bi-clock me-1"></i>{{ latest.timestamp.strftime("%H:%M:%S") }}
+                    </span>
+                    <span class="position-absolute top-0 end-0 m-2 badge bg-warning text-dark">
+                        {{ latest.fraud_type }}
+                    </span>
+                </div>
+                
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {{ count }} spoofing attempt{{ 's' if count != 1 else '' }} detected. Review all captured images for verification.
+                </p>
+            </div>
+            
+            <div class="card-footer bg-white border-0 px-4 pb-4">
+                <a href="{{ url_for("main.view_fraud_images", identifier=key) }}" class="btn btn-danger w-100">
+                    <i class="bi bi-images me-2"></i>View All Captures
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="display-1 text-success mb-3"><i class="bi bi-shield-check"></i></div>
+                <h3 class="fw-bold">All Clear!</h3>
+                <p class="text-muted mb-0">No fraud attempts have been detected. The system is monitoring for suspicious activities.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

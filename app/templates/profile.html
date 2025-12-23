@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Profile Card -->
+        <div class="card shadow-sm mb-4 overflow-hidden">
+            <!-- Header Banner -->
+            <div class="bg-primary" style="height: 80px; background: linear-gradient(135deg, #4361ee 0%, #3b82f6 100%);"></div>
+            
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-lg-4 text-center" style="margin-top: -70px;">
+                        {% from "_macros.html" import profile_img %}
+                        {{ profile_img(user.image_file, 'rounded-circle border border-4 border-white shadow', user.username, 'width: 140px; height: 140px; object-fit: cover; background: #fff;') }}
+                        <h4 class="fw-bold mb-1 mt-3">{{ user.username }}</h4>
+                        <span class="role-badge role-badge-{{ user.role }} fs-6">{{ user.role }}</span>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <a href="{{ url_for("main.update_user", user_id=user.id) }}" class="btn btn-primary">
+                                <i class="bi bi-pencil-fill me-2"></i>Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-8 ps-lg-5 mt-4 mt-lg-0">
+                        <h6 class="fw-bold mb-3 text-muted text-uppercase small">
+                            <i class="bi bi-person-circle me-1"></i>Account Information
+                        </h6>
+                        
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="text-muted small mb-1">Email Address</div>
+                                    <div class="fw-semibold">{{ user.email }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-sm-6">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="text-muted small mb-1">User ID</div>
+                                    <div class="fw-semibold">#{{ user.id }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-sm-6">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="text-muted small mb-1">Member Since</div>
+                                    <div class="fw-semibold">{{ user.created_at.strftime("%B %d, %Y") }}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-sm-6">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="text-muted small mb-1">Last Login</div>
+                                    <div class="fw-semibold">
+                                        {% if user.last_login %}
+                                        {{ user.last_login.strftime("%d-%m-%Y %H:%M") }}
+                                        {% else %}
+                                        <span class="text-muted fst-italic">Never</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stats -->
+                        <div class="row mt-4 text-center">
+                            <div class="col-4">
+                                <div class="p-3">
+                                    <h3 class="fw-bold text-primary mb-0">{{ attendance_count }}</h3>
+                                    <small class="text-muted">Total Attendance</small>
+                                </div>
+                            </div>
+                            <div class="col-4 border-start border-end">
+                                <div class="p-3">
+                                    <h3 class="fw-bold text-success mb-0">
+                                        {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                                    </h3>
+                                    <small class="text-muted">Account Status</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-3">
+                                    <h3 class="fw-bold text-info mb-0">{{ user.role|title }}</h3>
+                                    <small class="text-muted">Role</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-clock-history text-primary me-2"></i>Recent Attendance History
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Time</th>
+                                <th>Section</th>
+                                <th>Status</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_attendance %}
+                            <tr>
+                                <td class="ps-4 fw-semibold">{{ log.timestamp.strftime("%d-%m-%Y") }}</td>
+                                <td class="text-muted">{{ log.timestamp.strftime("%H:%M:%S") }}</td>
+                                <td>
+                                    {% if log.section %}
+                                        <span class="badge bg-info bg-opacity-10 text-info">
+                                            {{ log.section.academic_class.name }}/{{ log.section.name }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if log.status == 'Present' %}
+                                        <span class="badge bg-success">On-Time</span>
+                                    {% elif log.status == 'Late' %}
+                                        <span class="badge bg-warning text-dark">Late</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ log.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="text-muted small">
+                                        <i class="bi bi-camera-video me-1"></i>{{ log.verification_method }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                                    No attendance records found yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Attendance Records</h2>
+            <p class="text-muted mb-0">View, filter, and export attendance logs.</p>
+        </div>
+        
+        {% if current_user.role in ["admin", "teacher"] %}
+        <div class="d-flex gap-2">
+            <a href="{{ url_for("main.attendance_analytics") }}" class="btn btn-outline-primary">
+                <i class="bi bi-bar-chart-fill me-2"></i>Analytics
+            </a>
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#exportModal">
+                <i class="bi bi-download me-2"></i>Export
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filters Card -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-funnel text-primary me-2"></i>Filter Records</h6>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="" class="row g-3 align-items-end">
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted">Date</label>
+                <input type="date" class="form-control" name="date" value="{{ request.args.get("date", "") }}">
+            </div>
+            
+            {% if current_user.role == "admin" %}
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted">Role</label>
+                <select class="form-select" name="role">
+                    <option value="">All Roles</option>
+                    <option value="student" {% if request.args.get("role") == "student" %}selected{% endif %}>Student</option>
+                    <option value="teacher" {% if request.args.get("role") == "teacher" %}selected{% endif %}>Teacher</option>
+                    <option value="admin" {% if request.args.get("role") == "admin" %}selected{% endif %}>Admin</option>
+                </select>
+            </div>
+            {% endif %}
+            
+            {% if current_user.role in ["admin", "teacher"] %}
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted">User</label>
+                <select class="form-select" name="user_id">
+                    <option value="">All Users</option>
+                    {% for user in all_users %}
+                    <option value="{{ user.id }}" {% if request.args.get("user_id")|int == user.id %}selected{% endif %}>
+                        {{ user.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted">Class / Section</label>
+                <select class="form-select" name="section_id">
+                    <option value="">All Sections</option>
+                    {% for sec in all_sections %}
+                    <option value="{{ sec.id }}" {% if request.args.get("section_id")|int == sec.id %}selected{% endif %}>
+                        {{ sec.academic_class.name }} - {{ sec.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted">Status</label>
+                <select class="form-select" name="status">
+                    <option value="">All Statuses</option>
+                    <option value="Present" {% if request.args.get("status") == "Present" %}selected{% endif %}>On-Time</option>
+                    <option value="Late" {% if request.args.get("status") == "Late" %}selected{% endif %}>Late</option>
+                    <option value="Out of Time" {% if request.args.get("status") == "Out of Time" %}selected{% endif %}>Out of Time</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3 col-lg-2">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-search me-1"></i>Filter
+                    </button>
+                    <a href="{{ url_for("main.attendance") }}" class="btn btn-outline-secondary" title="Reset">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results Summary -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">
+        <i class="bi bi-list-ul me-1"></i>
+        Showing <strong>{{ logs|length }}</strong> records
+    </p>
+    {% if logs %}
+    <div class="d-flex gap-3 small">
+        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+            <i class="bi bi-check-circle me-1"></i>{{ logs|selectattr("status", "equalto", "Present")|list|length }} On-Time
+        </span>
+        <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2">
+            <i class="bi bi-clock me-1"></i>{{ logs|selectattr("status", "equalto", "Late")|list|length }} Late
+        </span>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Logs Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Role</th>
+                        <th>Class / Section</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Method</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                {% from "_macros.html" import profile_img %}
+                                {{ profile_img(log.user.image_file, 'avatar-circle avatar-sm me-3', log.user.username) }}
+                                <div>
+                                    <div class="fw-semibold">{{ log.user.username }}</div>
+                                    <div class="small text-muted">{{ log.user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="role-badge role-badge-{{ log.user.role }}">{{ log.user.role }}</span>
+                        </td>
+                        <td>
+                            {% if log.section %}
+                                <span class="badge bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-building me-1"></i>{{ log.section.academic_class.name }} / {{ log.section.name }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ log.timestamp.strftime("%d-%m-%Y") }}</td>
+                        <td class="text-muted">{{ log.timestamp.strftime("%H:%M:%S") }}</td>
+                        <td>
+                            {% if log.status == 'Present' %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>On-Time</span>
+                            {% elif log.status == 'Late' %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Late</span>
+                            {% elif log.status == 'Out of Time' %}
+                                <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Out of Time</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ log.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-muted small">
+                                <i class="bi bi-camera-video me-1"></i>{{ log.verification_method }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-calendar-x fs-1 d-block mb-3"></i>
+                                <h6 class="fw-semibold">No records found</h6>
+                                <p class="mb-0 small">Try adjusting your filters or check back later.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-download text-primary me-2"></i>Export Attendance
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <form action="{{ url_for("main.export_attendance") }}" method="GET">
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Export by Date</label>
+                        <input type="date" class="form-control" name="date">
+                        <div class="form-text">Date will be formatted as <strong>DD-MM-YYYY</strong></div>
+                    </div>
+                    
+                    <div class="position-relative text-center my-4">
+                        <hr class="text-muted">
+                        <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">OR</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Export by Month</label>
+                        <input type="month" class="form-control" name="month">
+                        <div class="form-text">Select a month to export all records</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Choose Format</label>
+                        <div class="d-flex gap-2">
+                            <div class="form-check flex-fill">
+                                <input class="form-check-input" type="radio" name="type" value="csv" id="formatCSV" checked>
+                                <label class="form-check-label" for="formatCSV">
+                                    <i class="bi bi-filetype-csv text-success me-1"></i>CSV
+                                </label>
+                            </div>
+                            <div class="form-check flex-fill">
+                                <input class="form-check-input" type="radio" name="type" value="excel" id="formatExcel">
+                                <label class="form-check-label" for="formatExcel">
+                                    <i class="bi bi-file-earmark-excel text-success me-1"></i>Excel
+                                </label>
+                            </div>
+                            <div class="form-check flex-fill">
+                                <input class="form-check-input" type="radio" name="type" value="pdf" id="formatPDF">
+                                <label class="form-check-label" for="formatPDF">
+                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i>PDF
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-download me-2"></i>Download
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

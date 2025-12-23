@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-cpu text-primary me-2"></i>Attendance Intelligence</h2>
+        <p class="text-muted mb-0">AI-driven risk and trust-score analytics for automated attendance decisions</p>
+    </div>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Risk Distribution -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-semibold"><i class="bi bi-shield-check text-primary me-2"></i>Risk Distribution (30 Days)</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center p-3 mb-3 rounded" style="background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(40, 167, 69, 0.05));">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="bi bi-shield-fill-check text-success"></i>
+                        </div>
+                        <span class="fw-semibold">Low Risk</span>
+                    </div>
+                    <span class="badge bg-success fs-6 rounded-pill px-3">{{ risk_counts.low }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-3 mb-3 rounded" style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05));">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-warning bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="bi bi-shield-fill-exclamation text-warning"></i>
+                        </div>
+                        <span class="fw-semibold">Medium Risk</span>
+                    </div>
+                    <span class="badge bg-warning text-dark fs-6 rounded-pill px-3">{{ risk_counts.medium }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-3 rounded" style="background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0.05));">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-danger bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="bi bi-shield-fill-x text-danger"></i>
+                        </div>
+                        <span class="fw-semibold">High Risk</span>
+                    </div>
+                    <span class="badge bg-danger fs-6 rounded-pill px-3">{{ risk_counts.high }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust Score Trend -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold"><i class="bi bi-activity text-primary me-2"></i>Average Trust Score Over Time</h5>
+                <span class="badge bg-light text-muted rounded-pill">Last 30 days</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:280px;">
+                    <canvas id="trustTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- User Risk Overview -->
+    <div class="col-xl-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold"><i class="bi bi-people text-primary me-2"></i>User Risk Overview</h5>
+                <span class="badge bg-light text-muted rounded-pill">Sorted by highest risk</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 fw-semibold">User</th>
+                                <th class="fw-semibold">Avg Trust</th>
+                                <th class="fw-semibold">Latest Score</th>
+                                <th class="fw-semibold">Risk</th>
+                                <th class="pe-4 text-end fw-semibold">Last Decision</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in user_summaries %}
+                            {% set u = item.user %}
+                            {% set ev = item.latest %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 36px; height: 36px;">
+                                            <i class="bi bi-person-fill text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ u.username }}</div>
+                                            <div class="small text-muted">{{ u.email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">{{ item.avg_trust }}</span>
+                                </td>
+                                <td>
+                                    <code class="text-primary">{{ '%.3f'|format(ev.trust_score) }}</code>
+                                </td>
+                                <td>
+                                    {% if ev.risk_level == 'high' %}
+                                        <span class="badge bg-danger">High</span>
+                                    {% elif ev.risk_level == 'medium' %}
+                                        <span class="badge bg-warning text-dark">Medium</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Low</span>
+                                    {% endif %}
+                                </td>
+                                <td class="pe-4 text-end">
+                                    {% if ev.decision == 'marked' %}
+                                        <span class="badge bg-success bg-opacity-25 text-success"><i class="bi bi-check-circle me-1"></i>Marked</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary bg-opacity-25 text-secondary"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="bi bi-cpu text-muted fs-1 d-block mb-2"></i>
+                                    <span class="text-muted">No intelligence events recorded yet.</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Anomalies -->
+    <div class="col-xl-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold"><i class="bi bi-exclamation-diamond text-danger me-2"></i>Recent Anomaly Alerts</h5>
+                <span class="badge bg-danger rounded-pill">Last 50</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+                <div class="list-group list-group-flush">
+                    {% for ev in recent_events %}
+                    <div class="list-group-item px-4 py-3 border-0 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center">
+                                {% if ev.risk_level == 'high' %}
+                                <div class="bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                                </div>
+                                {% elif ev.risk_level == 'medium' %}
+                                <div class="bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-exclamation-circle-fill text-warning"></i>
+                                </div>
+                                {% else %}
+                                <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                </div>
+                                {% endif %}
+                                <span class="fw-semibold">{{ ev.user.username if ev.user else 'Unknown' }}</span>
+                            </div>
+                            {% if ev.risk_level == 'high' %}
+                                <span class="badge bg-danger">High Risk</span>
+                            {% elif ev.risk_level == 'medium' %}
+                                <span class="badge bg-warning text-dark">Medium</span>
+                            {% else %}
+                                <span class="badge bg-success">Low</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">
+                                <i class="bi bi-clock me-1"></i>{{ ev.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                            </span>
+                            <span class="small">
+                                Trust: <code class="text-primary">{{ '%.3f'|format(ev.trust_score) }}</code> | 
+                                <span class="{% if ev.decision == 'marked' %}text-success{% else %}text-secondary{% endif %}">{{ ev.decision|capitalize }}</span>
+                            </span>
+                        </div>
+                        {% if ev.anomalies %}
+                        <div class="small bg-danger bg-opacity-10 rounded p-2 text-danger">
+                            <i class="bi bi-bug-fill me-1"></i>{{ ev.anomalies }}
+                        </div>
+                        {% else %}
+                        <div class="small text-muted">
+                            <i class="bi bi-check-lg text-success me-1"></i>No anomalies detected
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-shield-check text-success fs-1 d-block mb-2"></i>
+                        <span class="text-muted">No anomaly events recorded yet.</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const trustCtx = document.getElementById("trustTrendChart").getContext("2d");
+    const trustTrend = JSON.parse('{{ trust_trend|tojson|safe }}');
+
+    new Chart(trustCtx, {
+        type: "line",
+        data: {
+            labels: trustTrend.map(p => p.day),
+            datasets: [{
+                label: "Average Trust Score",
+                data: trustTrend.map(p => p.avg_trust),
+                fill: false,
+                borderColor: "#4361ee",
+                backgroundColor: "#4361ee",
+                tension: 0.25,
+                borderWidth: 2,
+                pointRadius: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 1.0,
+                    grid: { borderDash: [2, 4] }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
