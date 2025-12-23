@@ -10,23 +10,18 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --primary-color: #6366f1;
-            --primary-dark: #4f46e5;
-            --secondary-color: #8b5cf6;
-            --accent-color: #06b6d4;
-            --success-color: #10b981;
-            --warning-color: #f59e0b;
-            --danger-color: #ef4444;
-            --dark-bg: #0f172a;
-            --dark-surface: #1e293b;
-            --glass-bg: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
+            --primary-color: #5865f2;
+            --primary-hover: #4752c4;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --border-color: #e2e8f0;
+            --bg-light: #f7fafc;
+            --bg-white: #ffffff;
+            --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.1);
         }
         
         * {
@@ -37,125 +32,27 @@
         
         body {
             font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
             min-height: 100vh;
-            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-surface) 50%, #334155 100%);
-            position: relative;
-            overflow-x: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-        
-        /* Geometric Background Pattern */
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image: 
-                radial-gradient(circle at 25% 25%, var(--primary-color) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, var(--secondary-color) 0%, transparent 50%);
-            opacity: 0.1;
-            animation: backgroundPulse 8s ease-in-out infinite;
-        }
-        
-        @keyframes backgroundPulse {
-            0%, 100% { opacity: 0.1; }
-            50% { opacity: 0.15; }
-        }
-        
-        /* Floating Elements */
-        .floating-shapes {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: 1;
-        }
-        
-        .shape {
-            position: absolute;
-            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
-            opacity: 0.1;
-            border-radius: 50%;
-            animation: float 20s infinite linear;
-        }
-        
-        .shape:nth-child(1) { width: 80px; height: 80px; left: 10%; animation-delay: 0s; }
-        .shape:nth-child(2) { width: 60px; height: 60px; left: 20%; animation-delay: 4s; }
-        .shape:nth-child(3) { width: 100px; height: 100px; left: 30%; animation-delay: 8s; }
-        .shape:nth-child(4) { width: 40px; height: 40px; left: 40%; animation-delay: 12s; }
-        .shape:nth-child(5) { width: 120px; height: 120px; left: 50%; animation-delay: 16s; }
-        .shape:nth-child(6) { width: 70px; height: 70px; left: 60%; animation-delay: 20s; }
-        .shape:nth-child(7) { width: 90px; height: 90px; left: 70%; animation-delay: 24s; }
-        .shape:nth-child(8) { width: 50px; height: 50px; left: 80%; animation-delay: 28s; }
-        
-        @keyframes float {
-            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.1; }
-            90% { opacity: 0.1; }
-            100% { transform: translateY(-200px) rotate(360deg); opacity: 0; }
-        }
-        
-        /* Main Container */
-        .login-container {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 100vw;
             padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
         }
         
-        /* Modern Card */
-        .login-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 24px;
-            box-shadow: 
-                0 20px 40px rgba(0, 0, 0, 0.1),
-                0 1px 3px rgba(0, 0, 0, 0.05),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        /* Login Container */
+        .login-container {
             width: 100%;
-            max-width: 440px;
-            padding: 48px 40px;
-            animation: slideUp 0.8s ease-out;
-            position: relative;
-            overflow: hidden;
-            margin: auto;
-            max-height: 90vh;
-            overflow-y: auto;
+            max-width: 400px;
         }
         
-        .login-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
-            border-radius: 24px 24px 0 0;
-        }
-        
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(60px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* Login Card - Exact match to reference image */
+        .login-card {
+            background: var(--bg-white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-card);
+            padding: 40px 32px;
+            border: none;
         }
         
         /* Logo Section */
@@ -165,60 +62,51 @@
         }
         
         .logo-icon {
-            width: 72px;
-            height: 72px;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            border-radius: 18px;
+            width: 48px;
+            height: 48px;
+            background: var(--primary-color);
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto 20px;
-            font-size: 2.2rem;
             color: white;
-            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
-            animation: logoFloat 3s ease-in-out infinite;
-        }
-        
-        @keyframes logoFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
+            font-size: 1.5rem;
         }
         
         .logo-title {
             color: var(--text-primary);
-            font-weight: 800;
-            font-size: 1.75rem;
-            margin-bottom: 6px;
-            letter-spacing: -0.5px;
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
         }
         
         .logo-subtitle {
             color: var(--text-secondary);
-            font-size: 0.95rem;
-            font-weight: 500;
+            font-size: 0.875rem;
+            font-weight: 400;
         }
         
-        /* Form Styles */
+        /* Form Styles - Exact match */
         .form-group {
             margin-bottom: 20px;
-            position: relative;
         }
         
         .form-label {
             color: var(--text-primary);
-            font-weight: 600;
+            font-weight: 500;
             font-size: 0.875rem;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             display: block;
         }
         
-        .input-group {
+        .input-wrapper {
             position: relative;
         }
         
         .input-icon {
             position: absolute;
-            left: 14px;
+            left: 12px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-secondary);
@@ -227,31 +115,29 @@
         }
         
         .form-control {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 14px 14px 14px 45px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 12px 12px 40px;
             color: var(--text-primary);
-            font-size: 0.95rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            font-size: 0.875rem;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            width: 100%;
         }
         
         .form-control::placeholder {
             color: var(--text-secondary);
-            opacity: 0.7;
+            opacity: 0.8;
         }
         
         .form-control:focus {
-            background: #ffffff;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.1);
             outline: none;
-            transform: translateY(-1px);
         }
         
-        /* Form Options */
+        /* Form Options - Exact match */
         .form-options {
             display: flex;
             justify-content: space-between;
@@ -267,144 +153,80 @@
         .form-check-input {
             margin-right: 8px;
             accent-color: var(--primary-color);
-            transform: scale(1.1);
         }
         
         .form-check-label {
             color: var(--text-secondary);
-            font-size: 0.9rem;
-            font-weight: 500;
+            font-size: 0.875rem;
+            font-weight: 400;
             cursor: pointer;
         }
         
         .forgot-link {
             color: var(--primary-color);
             text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
         }
         
         .forgot-link:hover {
-            color: var(--primary-dark);
-            text-decoration: underline;
+            color: var(--primary-hover);
         }
         
-        /* Login Button */
-        .btn-login {
+        /* Sign In Button - Exact match */
+        .btn-signin {
             width: 100%;
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            background: var(--primary-color);
             border: none;
-            border-radius: 14px;
-            padding: 14px;
+            border-radius: 8px;
+            padding: 12px;
             color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            margin-bottom: 24px;
         }
         
-        .btn-login::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: left 0.5s;
+        .btn-signin:hover {
+            background: var(--primary-hover);
         }
         
-        .btn-login:hover::before {
-            left: 100%;
+        .btn-signin:active {
+            transform: translateY(1px);
         }
         
-        .btn-login:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
-        }
-        
-        .btn-login:active {
-            transform: translateY(0);
+        /* Help Text - Exact match */
+        .help-text {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            margin: 0 0 20px 0;
         }
         
         /* Signup Section */
         .signup-section {
             text-align: center;
-            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
         }
         
         .signup-text {
             color: var(--text-secondary);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
         }
         
         .signup-link {
-            color: var(--success-color);
+            color: var(--primary-color);
             text-decoration: none;
-            font-weight: 600;
+            font-weight: 500;
             margin-left: 4px;
-            transition: all 0.3s ease;
+            transition: color 0.2s ease;
         }
         
         .signup-link:hover {
-            color: #059669;
+            color: var(--primary-hover);
             text-decoration: underline;
-        }
-        
-        /* Features */
-        .features {
-            display: flex;
-            justify-content: space-around;
-            padding-top: 20px;
-            border-top: 1px solid #e2e8f0;
-        }
-        
-        .feature {
-            text-align: center;
-            flex: 1;
-            padding: 0 8px;
-        }
-        
-        .feature-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 10px;
-            font-size: 1.3rem;
-            transition: all 0.3s ease;
-        }
-        
-        .feature:nth-child(1) .feature-icon {
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-            color: white;
-        }
-        
-        .feature:nth-child(2) .feature-icon {
-            background: linear-gradient(135deg, var(--success-color), #059669);
-            color: white;
-        }
-        
-        .feature:nth-child(3) .feature-icon {
-            background: linear-gradient(135deg, var(--accent-color), #0891b2);
-            color: white;
-        }
-        
-        .feature:hover .feature-icon {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-        }
-        
-        .feature-text {
-            color: var(--text-secondary);
-            font-size: 0.75rem;
-            font-weight: 600;
         }
         
         /* Toast Styles */
@@ -416,377 +238,23 @@
         }
         
         .toast {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-card);
         }
         
-        /* Responsive Design */
-        
-        /* Large Desktop (1400px+) */
-        @media (min-width: 1400px) {
-            .login-card {
-                max-width: 480px;
-                padding: 56px 48px;
-            }
-            
-            .logo-icon {
-                width: 80px;
-                height: 80px;
-                font-size: 2.5rem;
-            }
-            
-            .logo-title {
-                font-size: 2rem;
-            }
-        }
-        
-        /* Tablet (768px - 1199px) */
-        @media (min-width: 768px) and (max-width: 1199px) {
-            .login-container {
-                padding: 15px;
-            }
-            
-            .login-card {
-                max-width: 420px;
-                padding: 40px 32px;
-            }
-            
-            .logo-icon {
-                width: 68px;
-                height: 68px;
-                font-size: 2rem;
-            }
-            
-            .logo-title {
-                font-size: 1.6rem;
-            }
-            
-            .form-control {
-                padding: 12px 12px 12px 42px;
-                font-size: 0.9rem;
-            }
-            
-            .btn-login {
-                padding: 12px;
-                font-size: 0.95rem;
-            }
-        }
-        
-        /* Mobile Large (576px - 767px) */
-        @media (min-width: 576px) and (max-width: 767px) {
-            .login-container {
-                padding: 15px;
-                min-height: 100vh;
-                align-items: flex-start;
-                padding-top: 5vh;
-            }
-            
-            .login-card {
-                max-width: 100%;
-                padding: 32px 24px;
-                max-height: 90vh;
-            }
-            
-            .logo-section {
-                margin-bottom: 24px;
-            }
-            
-            .logo-icon {
-                width: 60px;
-                height: 60px;
-                font-size: 1.8rem;
-                margin-bottom: 16px;
-            }
-            
-            .logo-title {
-                font-size: 1.4rem;
-            }
-            
-            .logo-subtitle {
-                font-size: 0.85rem;
-            }
-            
-            .form-group {
-                margin-bottom: 18px;
-            }
-            
-            .form-control {
-                padding: 12px 12px 12px 40px;
-                font-size: 0.9rem;
-                border-radius: 12px;
-            }
-            
-            .input-icon {
-                left: 12px;
-                font-size: 0.95rem;
-            }
-            
-            .btn-login {
-                padding: 12px;
-                font-size: 0.9rem;
-                border-radius: 12px;
-            }
-            
-            .form-options {
-                margin-bottom: 20px;
-            }
-            
-            .signup-section {
-                margin-bottom: 16px;
-            }
-            
-            .features {
-                padding-top: 16px;
-            }
-            
-            .feature-icon {
-                width: 40px;
-                height: 40px;
-                font-size: 1.2rem;
-                margin-bottom: 8px;
-            }
-            
-            .feature-text {
-                font-size: 0.7rem;
-            }
-        }
-        
-        /* Mobile Small (up to 575px) */
-        @media (max-width: 575px) {
-            .login-container {
-                padding: 10px;
-                min-height: 100vh;
-                align-items: flex-start;
-                padding-top: 3vh;
-            }
-            
-            .login-card {
-                max-width: 100%;
-                padding: 24px 20px;
-                margin: 0;
-                max-height: 94vh;
-                border-radius: 20px;
-            }
-            
-            .logo-section {
-                margin-bottom: 20px;
-            }
-            
-            .logo-icon {
-                width: 56px;
-                height: 56px;
-                font-size: 1.6rem;
-                margin-bottom: 12px;
-                border-radius: 14px;
-            }
-            
-            .logo-title {
-                font-size: 1.3rem;
-                margin-bottom: 4px;
-            }
-            
-            .logo-subtitle {
-                font-size: 0.8rem;
-            }
-            
-            .form-group {
-                margin-bottom: 16px;
-            }
-            
-            .form-label {
-                font-size: 0.8rem;
-                margin-bottom: 5px;
-            }
-            
-            .form-control {
-                padding: 11px 11px 11px 38px;
-                font-size: 0.85rem;
-                border-radius: 10px;
-            }
-            
-            .input-icon {
-                left: 11px;
-                font-size: 0.9rem;
-            }
-            
-            .form-options {
-                margin-bottom: 18px;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-            
-            .btn-login {
-                padding: 11px;
-                font-size: 0.85rem;
-                margin-bottom: 16px;
-                border-radius: 10px;
-            }
-            
-            .signup-section {
-                margin-bottom: 16px;
-            }
-            
-            .signup-text, .signup-link {
-                font-size: 0.8rem;
-            }
-            
-            .features {
-                padding-top: 14px;
-                gap: 4px;
-            }
-            
-            .feature {
-                padding: 0 2px;
-            }
-            
-            .feature-icon {
-                width: 36px;
-                height: 36px;
-                font-size: 1.1rem;
-                margin-bottom: 6px;
-            }
-            
-            .feature-text {
-                font-size: 0.65rem;
-            }
-        }
-        
-        /* Very Small Mobile (up to 375px) */
-        @media (max-width: 375px) {
-            .login-container {
-                padding: 8px;
-                padding-top: 2vh;
-            }
-            
-            .login-card {
-                padding: 20px 16px;
-                max-height: 96vh;
-                border-radius: 16px;
-            }
-            
-            .logo-icon {
-                width: 52px;
-                height: 52px;
-                font-size: 1.5rem;
-            }
-            
-            .logo-title {
-                font-size: 1.2rem;
-            }
-            
-            .form-control {
-                padding: 10px 10px 10px 36px;
-                font-size: 0.8rem;
-            }
-            
-            .input-icon {
-                left: 10px;
-                font-size: 0.85rem;
-            }
-            
-            .btn-login {
-                padding: 10px;
-                font-size: 0.8rem;
-            }
-            
-            .feature-icon {
-                width: 32px;
-                height: 32px;
-                font-size: 1rem;
-            }
-            
-            .feature-text {
-                font-size: 0.6rem;
-            }
-        }
-        
-        /* Landscape Mobile */
-        @media (max-height: 600px) and (orientation: landscape) {
-            .login-container {
-                padding: 8px;
-                align-items: flex-start;
-                padding-top: 2vh;
-            }
-            
-            .login-card {
-                padding: 16px 20px;
-                max-height: 96vh;
-            }
-            
-            .logo-section {
-                margin-bottom: 16px;
-            }
-            
-            .logo-icon {
-                width: 48px;
-                height: 48px;
-                font-size: 1.4rem;
-                margin-bottom: 8px;
-            }
-            
-            .logo-title {
-                font-size: 1.2rem;
-                margin-bottom: 2px;
-            }
-            
-            .logo-subtitle {
-                font-size: 0.75rem;
-            }
-            
-            .form-group {
-                margin-bottom: 12px;
-            }
-            
-            .form-options {
-                margin-bottom: 16px;
-            }
-            
-            .btn-login {
-                margin-bottom: 12px;
-                padding: 10px;
-            }
-            
-            .signup-section {
-                margin-bottom: 12px;
-            }
-            
-            .features {
-                padding-top: 12px;
-            }
-            
-            .feature-icon {
-                width: 32px;
-                height: 32px;
-                margin-bottom: 4px;
-            }
-        }
-        
-        /* Touch-friendly adjustments */
-        @media (hover: none) and (pointer: coarse) {
-            .form-control, .btn-login {
-                min-height: 44px;
-            }
-            
-            .form-check-input {
-                min-width: 18px;
-                min-height: 18px;
-            }
-        }
-        
-        /* Loading Animation */
-        .btn-login.loading {
+        /* Loading State */
+        .btn-signin.loading {
             pointer-events: none;
+            opacity: 0.7;
         }
         
-        .btn-login.loading::after {
+        .btn-signin.loading::after {
             content: '';
             position: absolute;
-            width: 20px;
-            height: 20px;
+            width: 16px;
+            height: 16px;
             margin: auto;
             border: 2px solid transparent;
             border-top-color: white;
@@ -798,21 +266,100 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        
+        /* Responsive Design */
+        
+        /* Mobile Phones (320px - 480px) */
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+            
+            .login-card {
+                padding: 32px 24px;
+                border-radius: 8px;
+            }
+            
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.3rem;
+            }
+            
+            .logo-title {
+                font-size: 1.3rem;
+            }
+            
+            .form-control {
+                padding: 10px 10px 10px 36px;
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+            
+            .btn-signin {
+                padding: 10px;
+                font-size: 0.875rem;
+            }
+            
+            .form-options {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+        }
+        
+        /* Small Tablets (481px - 768px) */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .login-container {
+                max-width: 420px;
+            }
+            
+            .login-card {
+                padding: 36px 28px;
+            }
+        }
+        
+        /* Large Tablets (769px - 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .login-container {
+                max-width: 400px;
+            }
+        }
+        
+        /* Desktop and up */
+        @media (min-width: 1025px) {
+            .login-container {
+                max-width: 400px;
+            }
+        }
+        
+        /* Landscape orientation on mobile */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 10px;
+            }
+            
+            .login-card {
+                padding: 24px 28px;
+            }
+            
+            .logo-section {
+                margin-bottom: 20px;
+            }
+            
+            .logo-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1.2rem;
+                margin-bottom: 12px;
+            }
+            
+            .form-group {
+                margin-bottom: 16px;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- Floating Shapes -->
-    <div class="floating-shapes">
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-    </div>
-    
     <!-- Main Login Container -->
     <div class="login-container">
         <div class="login-card">
@@ -821,23 +368,23 @@
                 <div class="logo-icon">
                     <i class="bi bi-shield-check"></i>
                 </div>
-                <h1 class="logo-title">SmartAttend</h1>
-                <p class="logo-subtitle">Intelligent Attendance System</p>
+                <h1 class="logo-title">Welcome Back</h1>
+                <p class="logo-subtitle">Sign in to Smart Attendance System</p>
             </div>
             
             <!-- Login Form -->
             <form method="POST" action="" id="loginForm">
                 <div class="form-group">
                     <label class="form-label">Email Address</label>
-                    <div class="input-group">
+                    <div class="input-wrapper">
                         <i class="bi bi-envelope input-icon"></i>
-                        <input type="email" class="form-control" name="email" placeholder="Enter your email" required>
+                        <input type="email" class="form-control" name="email" placeholder="name@example.com" required>
                     </div>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">Password</label>
-                    <div class="input-group">
+                    <div class="input-wrapper">
                         <i class="bi bi-lock input-icon"></i>
                         <input type="password" class="form-control" name="password" placeholder="Enter your password" required>
                     </div>
@@ -851,39 +398,19 @@
                     <a href="#" class="forgot-link">Forgot password?</a>
                 </div>
                 
-                <button type="submit" class="btn btn-login" id="loginBtn">
-                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                <button type="submit" class="btn btn-signin" id="signinBtn">
+                    Sign In
                 </button>
             </form>
             
-            <!-- Signup Link -->
+            <p class="help-text">
+                Need help? Contact your administrator.
+            </p>
+            
+            <!-- Signup Section -->
             <div class="signup-section">
                 <span class="signup-text">New student?</span>
-                <a href="{{ url_for('main.signup') }}" class="signup-link">
-                    <i class="bi bi-person-plus me-1"></i>Create Account
-                </a>
-            </div>
-            
-            <!-- Features -->
-            <div class="features">
-                <div class="feature">
-                    <div class="feature-icon">
-                        <i class="bi bi-camera-video"></i>
-                    </div>
-                    <div class="feature-text">Face Recognition</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <div class="feature-text">Anti-Spoofing</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <i class="bi bi-graph-up"></i>
-                    </div>
-                    <div class="feature-text">Analytics</div>
-                </div>
+                <a href="{{ url_for('main.signup') }}" class="signup-link">Create Account</a>
             </div>
         </div>
     </div>
@@ -894,7 +421,7 @@
             {% if messages %}
                 {% for category, message in messages %}
                 <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-                    <div class="toast-header border-0 bg-transparent">
+                    <div class="toast-header border-0">
                         <i class="bi {% if category == 'success' %}bi-check-circle-fill text-success{% elif category == 'danger' %}bi-x-circle-fill text-danger{% elif category == 'warning' %}bi-exclamation-triangle-fill text-warning{% else %}bi-info-circle-fill text-info{% endif %} me-2"></i>
                         <strong class="me-auto">{{ category|capitalize if category else 'Notice' }}</strong>
                         <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
@@ -911,9 +438,9 @@
     <script>
         // Form submission with loading state
         document.getElementById('loginForm').addEventListener('submit', function() {
-            const btn = document.getElementById('loginBtn');
+            const btn = document.getElementById('signinBtn');
             btn.classList.add('loading');
-            btn.innerHTML = '<span class="me-2">Signing In...</span>';
+            btn.innerHTML = 'Signing In...';
         });
         
         // Initialize toasts
@@ -928,41 +455,10 @@
             });
         });
         
-        // Add focus effects
-        document.querySelectorAll('.form-control').forEach(input => {
-            input.addEventListener('focus', function() {
-                this.parentElement.style.transform = 'scale(1.02)';
-            });
-            
-            input.addEventListener('blur', function() {
-                this.parentElement.style.transform = 'scale(1)';
-            });
-        });
-        
-        // Add typing effect to placeholder
-        const inputs = document.querySelectorAll('.form-control');
-        inputs.forEach(input => {
-            const originalPlaceholder = input.placeholder;
-            
-            input.addEventListener('focus', function() {
-                this.placeholder = '';
-                let i = 0;
-                const typeInterval = setInterval(() => {
-                    if (i < originalPlaceholder.length) {
-                        this.placeholder += originalPlaceholder.charAt(i);
-                        i++;
-                    } else {
-                        clearInterval(typeInterval);
-                    }
-                }, 50);
-            });
-            
-            input.addEventListener('blur', function() {
-                if (this.value === '') {
-                    this.placeholder = originalPlaceholder;
-                }
-            });
-        });
+        // Prevent zoom on iOS when focusing inputs
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+            document.addEventListener('touchstart', function() {}, true);
+        }
     </script>
 </body>
 </html>

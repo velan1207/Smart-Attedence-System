@@ -39,12 +39,7 @@
             --dark-sidebar: #1e293b;
             --light-bg: #f8fafc;
             --sidebar-width: 280px;
-            --sidebar-width-collapsed: 70px;
             --navbar-height: 70px;
-            --navbar-height-mobile: 60px;
-            --content-padding: 2rem;
-            --content-padding-tablet: 1.5rem;
-            --content-padding-mobile: 1rem;
         }
         
         body {
@@ -67,7 +62,6 @@
             overflow-y: auto;
             scrollbar-width: thin;
             scrollbar-color: rgba(255,255,255,0.1) transparent;
-            transform: translateX(0);
         }
         
         .sidebar::-webkit-scrollbar {
@@ -90,7 +84,6 @@
             gap: 12px;
             border-bottom: 1px solid rgba(255,255,255,0.08);
             background: rgba(255,255,255,0.02);
-            transition: all 0.3s ease;
         }
         
         .sidebar-brand:hover {
@@ -100,11 +93,6 @@
         .sidebar-brand i {
             font-size: 1.8rem;
             color: var(--primary-color);
-            transition: all 0.3s ease;
-        }
-        
-        .sidebar-brand-text {
-            transition: all 0.3s ease;
         }
         
         .nav-section-title {
@@ -114,7 +102,6 @@
             letter-spacing: 1.5px;
             color: rgba(255,255,255,0.4);
             font-weight: 600;
-            transition: all 0.3s ease;
         }
         
         .sidebar .nav-link {
@@ -128,7 +115,6 @@
             font-weight: 500;
             font-size: 0.9rem;
             margin: 2px 0;
-            position: relative;
         }
         
         .sidebar .nav-link:hover {
@@ -147,11 +133,6 @@
             font-size: 1.2rem;
             width: 24px;
             text-align: center;
-            transition: all 0.3s ease;
-        }
-        
-        .nav-link-text {
-            transition: all 0.3s ease;
         }
         
         .sidebar-footer {
@@ -176,12 +157,10 @@
             background: #fff;
             border-bottom: 1px solid #e2e8f0;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
         }
         
         .content-wrapper {
-            padding: var(--content-padding);
-            transition: all 0.3s ease;
+            padding: 2rem;
         }
         
         /* Cards */
@@ -276,66 +255,22 @@
             color: #059669;
         }
         
-        /* Responsive Design */
+        /* Responsive Design for Different Devices */
         
-        /* Large Desktop (1400px+) */
-        @media (min-width: 1400px) {
-            .content-wrapper {
-                padding: 2.5rem;
-            }
-            
-            .card {
-                border-radius: 20px;
-            }
-            
-            .stat-card .stat-icon {
-                width: 64px;
-                height: 64px;
-                font-size: 1.75rem;
-            }
-        }
-        
-        /* Desktop (1200px - 1399px) */
-        @media (min-width: 1200px) and (max-width: 1399px) {
-            .content-wrapper {
-                padding: var(--content-padding);
-            }
-        }
-        
-        /* Large Tablet (992px - 1199px) */
-        @media (min-width: 992px) and (max-width: 1199px) {
+        /* Mobile Phones (320px - 480px) */
+        @media (max-width: 480px) {
             :root {
-                --sidebar-width: 260px;
+                --sidebar-width: 100%;
+                --navbar-height: 60px;
             }
             
-            .content-wrapper {
-                padding: var(--content-padding-tablet);
-            }
-            
-            .sidebar-brand {
-                font-size: 1.3rem;
-                padding: 1.25rem;
-            }
-            
-            .sidebar .nav-link {
-                padding: 0.75rem 1.25rem;
-                font-size: 0.85rem;
-            }
-            
-            .nav-section-title {
-                padding: 1rem 1.25rem 0.5rem;
-                font-size: 0.65rem;
-            }
-        }
-        
-        /* Tablet (768px - 991px) */
-        @media (min-width: 768px) and (max-width: 991px) {
             .sidebar {
                 transform: translateX(-100%);
-                width: var(--sidebar-width);
+                width: 100%;
+                z-index: 1060;
             }
             
-            .sidebar.show {
+            .sidebar.active {
                 transform: translateX(0);
             }
             
@@ -344,96 +279,12 @@
             }
             
             .content-wrapper {
-                padding: var(--content-padding-tablet);
+                padding: 1rem;
             }
             
             .top-navbar {
-                height: var(--navbar-height-mobile);
-            }
-            
-            .sidebar-overlay {
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,0.5);
-                z-index: 1045;
-                opacity: 0;
-                visibility: hidden;
-                transition: all 0.3s;
-            }
-            
-            .sidebar-overlay.show {
-                opacity: 1;
-                visibility: visible;
-            }
-            
-            /* Tablet-specific card adjustments */
-            .stat-card {
-                margin-bottom: 1rem;
-            }
-            
-            .card-header {
-                padding: 1rem 1.25rem;
-            }
-            
-            .table thead th {
-                font-size: 0.75rem;
-                padding: 0.75rem;
-            }
-            
-            .table tbody td {
-                padding: 0.75rem;
-                font-size: 0.9rem;
-            }
-        }
-        
-        /* Mobile Large (576px - 767px) */
-        @media (min-width: 576px) and (max-width: 767px) {
-            .sidebar {
-                transform: translateX(-100%);
-                width: 280px;
-            }
-            
-            .sidebar.show {
-                transform: translateX(0);
-            }
-            
-            .main-content {
-                margin-left: 0;
-            }
-            
-            .content-wrapper {
-                padding: var(--content-padding-mobile);
-            }
-            
-            .top-navbar {
-                height: var(--navbar-height-mobile);
+                height: var(--navbar-height);
                 padding: 0 1rem;
-            }
-            
-            .sidebar-overlay {
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,0.5);
-                z-index: 1045;
-                opacity: 0;
-                visibility: hidden;
-                transition: all 0.3s;
-            }
-            
-            .sidebar-overlay.show {
-                opacity: 1;
-                visibility: visible;
-            }
-            
-            /* Mobile-specific adjustments */
-            .stat-card {
-                margin-bottom: 1rem;
-            }
-            
-            .stat-card .stat-icon {
-                width: 48px;
-                height: 48px;
-                font-size: 1.25rem;
             }
             
             .card {
@@ -442,8 +293,18 @@
             }
             
             .card-header {
-                padding: 0.875rem 1rem;
-                font-size: 0.9rem;
+                padding: 1rem;
+                border-radius: 12px 12px 0 0 !important;
+            }
+            
+            .stat-card .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.875rem;
             }
             
             .btn {
@@ -451,43 +312,30 @@
                 font-size: 0.875rem;
             }
             
-            .table-responsive {
-                font-size: 0.85rem;
-            }
-            
-            .table thead th {
-                font-size: 0.7rem;
-                padding: 0.5rem;
-            }
-            
-            .table tbody td {
-                padding: 0.5rem;
-                font-size: 0.8rem;
-            }
-            
             /* Hide some elements on mobile */
-            .d-none-mobile {
+            .d-none.d-xl-flex {
                 display: none !important;
             }
             
-            /* Stack elements vertically */
-            .mobile-stack {
-                flex-direction: column !important;
-            }
-            
-            .mobile-stack > * {
-                margin-bottom: 0.5rem;
+            /* Stack cards vertically */
+            .row.g-4 {
+                --bs-gutter-x: 1rem;
+                --bs-gutter-y: 1rem;
             }
         }
         
-        /* Mobile Small (up to 575px) */
-        @media (max-width: 575px) {
-            .sidebar {
-                transform: translateX(-100%);
-                width: 100vw;
+        /* Small Tablets (481px - 768px) */
+        @media (min-width: 481px) and (max-width: 768px) {
+            :root {
+                --sidebar-width: 260px;
+                --navbar-height: 65px;
             }
             
-            .sidebar.show {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
                 transform: translateX(0);
             }
             
@@ -496,193 +344,192 @@
             }
             
             .content-wrapper {
-                padding: 0.75rem;
-            }
-            
-            .top-navbar {
-                height: 50px;
-                padding: 0 0.75rem;
-            }
-            
-            .sidebar-overlay {
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,0.5);
-                z-index: 1045;
-                opacity: 0;
-                visibility: hidden;
-                transition: all 0.3s;
-            }
-            
-            .sidebar-overlay.show {
-                opacity: 1;
-                visibility: visible;
-            }
-            
-            /* Compact sidebar for mobile */
-            .sidebar-brand {
-                padding: 1rem;
-                font-size: 1.2rem;
-            }
-            
-            .sidebar .nav-link {
-                padding: 0.75rem 1rem;
-                font-size: 0.9rem;
-            }
-            
-            .nav-section-title {
-                padding: 0.75rem 1rem 0.25rem;
-                font-size: 0.6rem;
-            }
-            
-            /* Very compact cards */
-            .stat-card {
-                margin-bottom: 0.75rem;
-            }
-            
-            .stat-card .card-body {
-                padding: 1rem;
-            }
-            
-            .stat-card .stat-icon {
-                width: 40px;
-                height: 40px;
-                font-size: 1.1rem;
+                padding: 1.5rem;
             }
             
             .card {
-                border-radius: 10px;
-                margin-bottom: 0.75rem;
+                border-radius: 14px;
             }
             
-            .card-header {
-                padding: 0.75rem;
-                font-size: 0.85rem;
-            }
-            
-            .card-body {
-                padding: 0.75rem;
-            }
-            
-            .btn {
-                padding: 0.4rem 0.8rem;
-                font-size: 0.8rem;
-            }
-            
-            .btn-sm {
-                padding: 0.3rem 0.6rem;
-                font-size: 0.75rem;
-            }
-            
-            /* Compact table */
-            .table thead th {
-                font-size: 0.65rem;
-                padding: 0.4rem;
-            }
-            
-            .table tbody td {
-                padding: 0.4rem;
-                font-size: 0.75rem;
-            }
-            
-            /* Hide non-essential columns on very small screens */
-            .d-none-xs {
-                display: none !important;
-            }
-            
-            /* Full width elements */
-            .mobile-full-width {
-                width: 100% !important;
-            }
-            
-            /* Smaller text */
-            .mobile-small-text {
-                font-size: 0.8rem !important;
-            }
-            
-            /* Compact spacing */
-            .mobile-compact {
-                margin-bottom: 0.5rem !important;
+            .stat-card .stat-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.3rem;
             }
         }
         
-        /* Landscape Mobile (up to 767px height) */
-        @media (max-height: 767px) and (orientation: landscape) {
+        /* Large Tablets (769px - 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            :root {
+                --sidebar-width: 260px;
+            }
+            
             .sidebar {
-                width: 240px;
+                width: var(--sidebar-width);
             }
             
-            .sidebar-brand {
-                padding: 0.75rem;
-                font-size: 1.1rem;
-            }
-            
-            .sidebar .nav-link {
-                padding: 0.5rem 0.75rem;
-                font-size: 0.8rem;
-            }
-            
-            .nav-section-title {
-                padding: 0.5rem 0.75rem 0.25rem;
-                font-size: 0.6rem;
+            .main-content {
+                margin-left: var(--sidebar-width);
             }
             
             .content-wrapper {
-                padding: 1rem;
+                padding: 1.75rem;
             }
         }
         
-        /* Sidebar Collapsed State (for larger screens with toggle) */
-        .sidebar.collapsed {
-            width: var(--sidebar-width-collapsed);
-        }
-        
-        .sidebar.collapsed .sidebar-brand-text,
-        .sidebar.collapsed .nav-link-text,
-        .sidebar.collapsed .nav-section-title {
-            opacity: 0;
-            visibility: hidden;
-        }
-        
-        .sidebar.collapsed .sidebar-brand {
-            justify-content: center;
-            padding: 1rem;
-        }
-        
-        .sidebar.collapsed .nav-link {
-            justify-content: center;
-            padding: 0.85rem;
-        }
-        
-        .sidebar.collapsed + .main-content {
-            margin-left: var(--sidebar-width-collapsed);
-        }
-        
-        /* Responsive utilities */
-        .mobile-center {
-            text-align: center !important;
-        }
-        
-        .mobile-hide {
-            display: none !important;
-        }
-        
-        @media (min-width: 768px) {
-            .mobile-hide {
-                display: block !important;
-            }
-        }
-        
-        /* Touch-friendly elements */
-        @media (hover: none) and (pointer: coarse) {
-            .btn, .nav-link, .dropdown-toggle {
-                min-height: 44px;
-                display: flex;
-                align-items: center;
+        /* Desktop (1025px - 1439px) */
+        @media (min-width: 1025px) and (max-width: 1439px) {
+            :root {
+                --sidebar-width: 280px;
             }
             
-            .form-control, .form-select {
+            .content-wrapper {
+                padding: 2rem;
+            }
+        }
+        
+        /* Large Desktop (1440px - 1919px) */
+        @media (min-width: 1440px) and (max-width: 1919px) {
+            :root {
+                --sidebar-width: 300px;
+            }
+            
+            .content-wrapper {
+                padding: 2.5rem;
+            }
+            
+            .card {
+                border-radius: 18px;
+            }
+            
+            .stat-card .stat-icon {
+                width: 64px;
+                height: 64px;
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* Ultra-wide screens (1920px and up) */
+        @media (min-width: 1920px) {
+            :root {
+                --sidebar-width: 320px;
+            }
+            
+            .content-wrapper {
+                padding: 3rem;
+                max-width: 1800px;
+                margin: 0 auto;
+            }
+            
+            .card {
+                border-radius: 20px;
+            }
+        }
+        
+        /* Landscape orientation adjustments */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .sidebar {
+                padding-top: 0.5rem;
+            }
+            
+            .sidebar-brand {
+                padding: 1rem 1.5rem;
+                font-size: 1.3rem;
+            }
+            
+            .nav-section-title {
+                padding: 0.8rem 1.5rem 0.3rem;
+            }
+            
+            .sidebar .nav-link {
+                padding: 0.6rem 1.5rem;
+            }
+        }
+        
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .sidebar .nav-link {
+                padding: 1rem 1.5rem;
+                min-height: 48px;
+            }
+            
+            .btn {
                 min-height: 44px;
+                padding: 0.75rem 1.25rem;
+            }
+            
+            .form-control {
+                min-height: 44px;
+                padding: 0.75rem 1rem;
+            }
+        }
+        
+        /* High DPI displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .card {
+                box-shadow: 0 2px 6px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+            }
+            
+            .sidebar {
+                box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            .sidebar,
+            .top-navbar,
+            .btn,
+            .toast-container {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+            
+            .content-wrapper {
+                padding: 0 !important;
+            }
+            
+            .card {
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+        }
+        
+        /* Reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --light-bg: #1a1a1a;
+                --sidebar-width: 280px;
+            }
+            
+            body {
+                background-color: var(--dark-bg);
+                color: #e2e8f0;
+            }
+            
+            .card {
+                background: var(--dark-surface);
+                border-color: #374151;
+            }
+            
+            .top-navbar {
+                background: var(--dark-surface) !important;
+                border-color: #374151;
             }
         }
         
@@ -799,14 +646,14 @@
 </head>
 <body>
     {% if current_user.is_authenticated %}
-    <!-- Sidebar Overlay (Mobile/Tablet) -->
+    <!-- Sidebar Overlay (Mobile) -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     
     <!-- Sidebar -->
     <nav class="sidebar d-flex flex-column" id="sidebar">
         <a href="{{ url_for("main.dashboard") }}" class="sidebar-brand">
             <i class="bi bi-shield-check"></i>
-            <span class="sidebar-brand-text">SmartAttend</span>
+            <span>SmartAttend</span>
         </a>
         
         <div class="nav flex-column flex-grow-1">
@@ -815,19 +662,19 @@
             
             <a href="{{ url_for("main.dashboard") }}" class="nav-link {% if request.endpoint == "main.dashboard" %}active{% endif %}">
                 <i class="bi bi-grid-1x2-fill"></i>
-                <span class="nav-link-text">Dashboard</span>
+                <span>Dashboard</span>
             </a>
             
             {% if current_user.role in ["admin", "teacher"] %}
             <a href="{{ url_for("main.live_monitor") }}" class="nav-link {% if request.endpoint == "main.live_monitor" %}active{% endif %}">
                 <i class="bi bi-camera-video-fill"></i>
-                <span class="nav-link-text">Live Monitor</span>
+                <span>Live Monitor</span>
             </a>
             {% endif %}
             
             <a href="{{ url_for("main.attendance") }}" class="nav-link {% if request.endpoint == "main.attendance" %}active{% endif %}">
                 <i class="bi bi-calendar-check-fill"></i>
-                <span class="nav-link-text">Attendance</span>
+                <span>Attendance</span>
             </a>
             
             {% if current_user.role == "admin" %}
@@ -836,12 +683,12 @@
             
             <a href="{{ url_for("main.users") }}" class="nav-link {% if request.endpoint == "main.users" %}active{% endif %}">
                 <i class="bi bi-people-fill"></i>
-                <span class="nav-link-text">Users</span>
+                <span>Users</span>
             </a>
             
             <a href="{{ url_for("main.classes_index") }}" class="nav-link {% if "class" in request.endpoint|default("", true) %}active{% endif %}">
                 <i class="bi bi-building"></i>
-                <span class="nav-link-text">Classes & Sections</span>
+                <span>Classes & Sections</span>
             </a>
             
             <!-- Admin Analytics Section -->
@@ -849,17 +696,17 @@
             
             <a href="{{ url_for("main.attendance_analytics") }}" class="nav-link {% if request.endpoint == "main.attendance_analytics" %}active{% endif %}">
                 <i class="bi bi-bar-chart-fill"></i>
-                <span class="nav-link-text">Analytics</span>
+                <span>Analytics</span>
             </a>
             
             <a href="{{ url_for("main.attendance_intelligence_dashboard") }}" class="nav-link {% if request.endpoint == "main.attendance_intelligence_dashboard" %}active{% endif %}">
                 <i class="bi bi-cpu-fill"></i>
-                <span class="nav-link-text">AI Intelligence</span>
+                <span>AI Intelligence</span>
             </a>
             
             <a href="{{ url_for("main.fraud_logs") }}" class="nav-link {% if request.endpoint == "main.fraud_logs" %}active{% endif %}">
                 <i class="bi bi-shield-exclamation"></i>
-                <span class="nav-link-text">Fraud Logs</span>
+                <span>Fraud Logs</span>
             </a>
             {% endif %}
             
@@ -869,7 +716,7 @@
             
             <a href="{{ url_for("main.classes_index") }}" class="nav-link {% if "class" in request.endpoint|default("", true) or "section" in request.endpoint|default("", true) %}active{% endif %}">
                 <i class="bi bi-calendar-week"></i>
-                <span class="nav-link-text">Schedule</span>
+                <span>Schedule</span>
             </a>
             {% endif %}
             
@@ -878,14 +725,14 @@
             
             <a href="{{ url_for("main.profile") }}" class="nav-link {% if request.endpoint == "main.profile" %}active{% endif %}">
                 <i class="bi bi-person-circle"></i>
-                <span class="nav-link-text">My Profile</span>
+                <span>My Profile</span>
             </a>
         </div>
         
         <div class="sidebar-footer">
             <a href="{{ url_for("main.logout") }}" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2">
                 <i class="bi bi-box-arrow-right"></i>
-                <span class="nav-link-text">Logout</span>
+                <span>Logout</span>
             </a>
         </div>
     </nav>
@@ -895,27 +742,22 @@
     <div class="{% if current_user.is_authenticated %}main-content{% endif %}">
         <!-- Top Navbar -->
         {% if current_user.is_authenticated %}
-        <nav class="top-navbar navbar navbar-expand-lg navbar-light bg-white px-3 px-lg-4">
+        <nav class="top-navbar navbar navbar-expand-lg navbar-light bg-white px-4">
             <div class="container-fluid">
                 <!-- Mobile Toggle -->
-                <button class="btn btn-link text-dark d-lg-none p-0 me-3" id="sidebarToggle" aria-label="Toggle sidebar">
+                <button class="btn btn-link text-dark d-lg-none p-0 me-3" id="sidebarToggle">
                     <i class="bi bi-list fs-3"></i>
                 </button>
                 
                 <!-- Page Title -->
-                <div class="d-none d-md-flex align-items-center">
+                <div class="d-none d-lg-flex align-items-center">
                     <h5 class="mb-0 fw-semibold text-dark">{{ title }}</h5>
                 </div>
                 
-                <!-- Mobile Page Title -->
-                <div class="d-md-none flex-grow-1">
-                    <h6 class="mb-0 fw-semibold text-dark text-truncate">{{ title }}</h6>
-                </div>
-                
                 <!-- Right Side -->
-                <div class="ms-auto d-flex align-items-center gap-2 gap-lg-3">
+                <div class="ms-auto d-flex align-items-center gap-3">
                     {% if current_user.role == 'admin' %}
-                    <!-- Quick Stats (Admin Only - Hidden on mobile) -->
+                    <!-- Quick Stats (Admin Only) -->
                     <div class="d-none d-xl-flex align-items-center gap-4 me-3 pe-3 border-end">
                         <div class="text-center">
                             <div class="small text-muted">Today</div>
@@ -928,19 +770,16 @@
                     <div class="dropdown">
                         <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                             <div class="text-end d-none d-sm-block me-2">
-                                <div class="fw-semibold text-dark small">{{ current_user.username }}</div>
-                                <span class="role-badge role-badge-{{ current_user.role }} small">{{ current_user.role }}</span>
+                                <div class="fw-semibold text-dark">{{ current_user.username }}</div>
+                                <span class="role-badge role-badge-{{ current_user.role }}">{{ current_user.role }}</span>
                             </div>
                             {% from "_macros.html" import profile_img %}
                             {{ profile_img(current_user.image_file, 'avatar-circle border border-2', 'Profile') }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-2" style="min-width: 200px;">
-                            <li class="px-3 py-2 border-bottom d-sm-none">
+                            <li class="px-3 py-2 border-bottom">
                                 <div class="fw-bold">{{ current_user.username }}</div>
                                 <div class="small text-muted">{{ current_user.email }}</div>
-                            </li>
-                            <li class="d-sm-none px-3 py-2 border-bottom">
-                                <span class="role-badge role-badge-{{ current_user.role }}">{{ current_user.role }}</span>
                             </li>
                             <li><a class="dropdown-item py-2" href="{{ url_for("main.profile") }}"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
                             <li><hr class="dropdown-divider"></li>
@@ -991,106 +830,26 @@
             });
         });
         
-        // Responsive Sidebar Management
-        class ResponsiveSidebar {
-            constructor() {
-                this.sidebar = document.getElementById("sidebar");
-                this.sidebarToggle = document.getElementById("sidebarToggle");
-                this.sidebarOverlay = document.getElementById("sidebarOverlay");
-                this.mainContent = document.querySelector(".main-content");
-                
-                this.init();
-            }
-            
-            init() {
-                if (!this.sidebar) return;
-                
-                // Toggle sidebar on button click
-                if (this.sidebarToggle) {
-                    this.sidebarToggle.addEventListener("click", () => {
-                        this.toggleSidebar();
-                    });
+        // Mobile Sidebar Toggle
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const sidebar = document.getElementById("sidebar");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
+        
+        if(sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener("click", () => {
+                sidebar.classList.toggle("active");
+                if(sidebarOverlay) {
+                    sidebarOverlay.classList.toggle("active");
                 }
-                
-                // Close sidebar when clicking overlay
-                if (this.sidebarOverlay) {
-                    this.sidebarOverlay.addEventListener("click", () => {
-                        this.closeSidebar();
-                    });
-                }
-                
-                // Handle window resize
-                window.addEventListener('resize', () => {
-                    this.handleResize();
-                });
-                
-                // Handle escape key
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && this.isSidebarOpen()) {
-                        this.closeSidebar();
-                    }
-                });
-                
-                // Initial setup
-                this.handleResize();
-            }
-            
-            toggleSidebar() {
-                if (this.isSidebarOpen()) {
-                    this.closeSidebar();
-                } else {
-                    this.openSidebar();
-                }
-            }
-            
-            openSidebar() {
-                this.sidebar.classList.add("show");
-                if (this.sidebarOverlay) {
-                    this.sidebarOverlay.classList.add("show");
-                }
-                document.body.style.overflow = 'hidden';
-            }
-            
-            closeSidebar() {
-                this.sidebar.classList.remove("show");
-                if (this.sidebarOverlay) {
-                    this.sidebarOverlay.classList.remove("show");
-                }
-                document.body.style.overflow = '';
-            }
-            
-            isSidebarOpen() {
-                return this.sidebar.classList.contains("show");
-            }
-            
-            handleResize() {
-                const width = window.innerWidth;
-                
-                // Auto-close sidebar on larger screens
-                if (width >= 992) {
-                    this.closeSidebar();
-                    document.body.style.overflow = '';
-                }
-                
-                // Adjust sidebar behavior based on screen size
-                if (width < 576) {
-                    // Very small screens - full width sidebar
-                    this.sidebar.style.width = '100vw';
-                } else if (width < 768) {
-                    // Small screens - standard width
-                    this.sidebar.style.width = '280px';
-                } else if (width < 992) {
-                    // Medium screens - standard width
-                    this.sidebar.style.width = '280px';
-                } else {
-                    // Large screens - remove inline width
-                    this.sidebar.style.width = '';
-                }
-            }
+            });
         }
         
-        // Initialize responsive sidebar
-        const responsiveSidebar = new ResponsiveSidebar();
+        if(sidebarOverlay) {
+            sidebarOverlay.addEventListener("click", () => {
+                sidebar.classList.remove("active");
+                sidebarOverlay.classList.remove("active");
+            });
+        }
         
         // Update nav stats
         async function updateNavStats() {
@@ -1101,92 +860,12 @@
                     const el = document.getElementById("navTodayCount");
                     if(el) el.innerText = data.today_attendance;
                 }
-            } catch(e) {
-                console.log('Stats update failed:', e);
-            }
+            } catch(e) {}
         }
-        
         {% if current_user.is_authenticated %}
         updateNavStats();
         setInterval(updateNavStats, 30000);
         {% endif %}
-        
-        // Responsive utilities
-        function addResponsiveClasses() {
-            const width = window.innerWidth;
-            const body = document.body;
-            
-            // Remove existing responsive classes
-            body.classList.remove('mobile-xs', 'mobile-sm', 'tablet', 'desktop', 'desktop-lg');
-            
-            // Add appropriate class
-            if (width < 576) {
-                body.classList.add('mobile-xs');
-            } else if (width < 768) {
-                body.classList.add('mobile-sm');
-            } else if (width < 992) {
-                body.classList.add('tablet');
-            } else if (width < 1400) {
-                body.classList.add('desktop');
-            } else {
-                body.classList.add('desktop-lg');
-            }
-        }
-        
-        // Initialize responsive classes
-        addResponsiveClasses();
-        window.addEventListener('resize', addResponsiveClasses);
-        
-        // Touch device detection
-        function isTouchDevice() {
-            return (('ontouchstart' in window) ||
-                   (navigator.maxTouchPoints > 0) ||
-                   (navigator.msMaxTouchPoints > 0));
-        }
-        
-        if (isTouchDevice()) {
-            document.body.classList.add('touch-device');
-        }
-        
-        // Responsive table handling
-        function makeTablesResponsive() {
-            const tables = document.querySelectorAll('.table');
-            tables.forEach(table => {
-                if (!table.closest('.table-responsive')) {
-                    const wrapper = document.createElement('div');
-                    wrapper.className = 'table-responsive';
-                    table.parentNode.insertBefore(wrapper, table);
-                    wrapper.appendChild(table);
-                }
-            });
-        }
-        
-        // Initialize responsive tables
-        makeTablesResponsive();
-        
-        // Responsive card adjustments
-        function adjustCardsForMobile() {
-            if (window.innerWidth < 768) {
-                const cards = document.querySelectorAll('.card');
-                cards.forEach(card => {
-                    card.classList.add('mobile-compact');
-                });
-            }
-        }
-        
-        adjustCardsForMobile();
-        window.addEventListener('resize', adjustCardsForMobile);
-        
-        // Performance optimization for mobile
-        if (window.innerWidth < 768) {
-            // Reduce animation duration on mobile
-            document.documentElement.style.setProperty('--animation-duration', '0.2s');
-            
-            // Disable some animations on very slow devices
-            if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) {
-                document.body.classList.add('reduced-motion');
-            }
-        }
     </script>
     {% block scripts %}{% endblock %}
 </body>
